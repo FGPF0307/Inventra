@@ -1,0 +1,39 @@
+# Dependensi & paket
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnp/
+.pnp.js
+
+# Hasil kompilasi TypeScript & build
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# File environment & rahasia (jangan pernah di-commit!)
+.env
+.env.*
+!.env.example
+
+# Data volume lokal / database / log runtime (jika ada folder lokal)
+pgdata/
+data/
+logs/
+*.log
+
+# File sementara Visual Paradigm (jaga file .vpp & gambar ekspor di docs/diagrams/ tetap dilacak)
+*.vpp~
+*.bak
+
+# Sistem operasi & editor
+.DS_Store
+Thumbs.db
+.vscode/
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo

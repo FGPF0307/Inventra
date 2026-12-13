@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inventra - Manajemen Gudang Umum</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l9-5 9 5v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+            <path d="M9 21V12h6v9" />
+          </svg>
+        </span>
+        <div>
+          <h1>Inventra</h1>
+          <p class="brand-sub">Manajemen Gudang Umum &amp; Audit Mutasi</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Panel Login -->
+    <section id="loginSection" class="card login-card">
+      <h2>Masuk ke Sistem Gudang</h2>
+      <p class="card-desc">Gunakan akun Admin atau Staff untuk mengelola rak, stok barang, dan log mutasi.</p>
+      <form id="loginForm" class="form-grid form-grid--single">
+        <div class="field">
+          <label for="loginEmail">Email</label>
+          <input type="email" id="loginEmail" autocomplete="email" placeholder="nama@inventra.local" required />
+        </div>
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" autocomplete="current-password" placeholder="Masukkan password" required />
+        </div>
+        <div class="form-actions">
+          <button type="submit" style="width: 100%;">Masuk</button>
+        </div>
+      </form>
+      <p id="loginMsg" class="msg" role="status"></p>
+      <div class="demo-box">
+        <p class="demo-label">Akun demo bawaan (1-klik masuk)</p>
+        <div class="demo-actions">
+          <button class="secondary demo-btn" type="button" data-demo-email="admin@inventra.local" data-demo-pass="admin123">
+            <span class="demo-btn__title">Admin Gudang</span>
+            <span class="demo-btn__meta">admin@inventra.local</span>
+          </button>
+          <button class="secondary demo-btn" type="button" data-demo-email="staff@inventra.local" data-demo-pass="staff123">
+            <span class="demo-btn__title">Staff Operasional</span>
+            <span class="demo-btn__meta">staff@inventra.local</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel Utama Setelah Login -->
+    <div id="appSection" class="hidden">
+      <section class="card session-bar">
+        <div class="session-user">
+          <span id="roleBadge" class="badge badge--accent">STAFF</span>
+          <strong id="userInfo"></strong>
+        </div>
+        <button id="logoutBtn" class="secondary" type="button">Logout</button>
+      </section>
+
+      <div class="session-stats" aria-label="Ringkasan gudang">
+        <div class="stat-chip">Total SKU <strong id="statSku">0</strong></div>
+        <div class="stat-chip">Total Unit <strong id="statUnits">0</strong></div>
+        <div class="stat-chip">Rak Aktif <strong id="statRacks">0</strong></div>
+        <div class="stat-chip">Log Mutasi <strong id="statMoves">0</strong></div>
+      </div>
+
+      <!-- Aksi Barang (Admin & Staff) -->
+      <section class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h3>Check-In Barang</h3>
+            <span class="badge badge--ok">Stok Masuk</span>
+          </div>
+          <form id="checkInForm" class="form-grid">
+            <div class="field">
+              <label for="ciSku">SKU</label>
+              <input type="text" id="ciSku" placeholder="mis. BRG-001" required />
+            </div>
+            <div class="field">
+              <label for="ciQty">Jumlah</label>
+              <input type="number" id="ciQty" placeholder="Min. 1" min="1" required />
+            </div>
+            <div class="field">
+              <label for="ciName">Nama (jika baru)</label>
+              <input type="text" id="ciName" placeholder="Nama barang baru" />
+            </div>
+            <div class="field">
+              <label for="ciUnit">Unit (pcs/roll)</label>
+              <input type="text" id="ciUnit" placeholder="pcs / roll" />
+            </div>
+            <div class="field">
+              <label for="ciRackId">Rak Tujuan</label>
+              <select id="ciRackId"></select>
+            </div>
+            <div class="field">
+              <label for="ciNote">Catatan</label>
+              <input type="text" id="ciNote" placeholder="Catatan penerimaan" />
+            </div>
+            <div class="form-actions">
+              <button type="submit">Simpan Check-In</button>
+            </div>
+          </form>
+          <p id="ciMsg" class="msg" role="status"></p>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Check-Out Barang</h3>
+            <span class="badge badge--warn">Stok Keluar</span>
+          </div>
+          <form id="checkOutForm" class="form-grid form-grid--single">
+            <div class="field">
+              <label for="coItemId">Pilih Barang</label>
+              <select id="coItemId"></select>
+            </div>
+            <div class="field">
+              <label for="coQty">Jumlah Keluar</label>
+              <input type="number" id="coQty" placeholder="Jumlah keluar" min="1" required />
+            </div>
+            <div class="field">
+              <label for="coNote">Catatan</label>
+              <input type="text" id="coNote" placeholder="Tujuan pengeluaran" />
+            </div>
+            <div class="form-actions">
+              <button type="submit">Proses Check-Out</button>
+            </div>
+          </form>
+          <p id="coMsg" class="msg" role="status"></p>
+        </div>
+      </section>
+
+      <!-- Pembaruan Detail Barang (Admin & Staff) -->
+      <section class="card">
+        <div class="card-head">
+          <h3>Perbarui Detail Barang</h3>
+          <span class="badge">Ubah Info / Rak</span>
+        </div>
+        <form id="updateItemForm" class="form-grid">
+          <div class="field">
+            <label for="updItemId">Pilih Barang</label>
+            <select id="updItemId"></select>
+          </div>
+          <div class="field">
+            <label for="updRackId">Rak</label>
+            <select id="updRackId"></select>
+          </div>
+          <div class="field">
+            <label for="updName">Nama Baru (opsional)</label>
+            <input type="text" id="updName" placeholder="Kosongkan jika tetap" />
+          </div>
+          <div class="field">
+            <label for="updUnit">Unit Baru (opsional)</label>
+            <input type="text" id="updUnit" placeholder="Kosongkan jika tetap" />
+          </div>
+          <div class="field field--full">
+            <label for="updNote">Catatan Perubahan</label>
+            <input type="text" id="updNote" placeholder="Catatan perubahan" />
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="secondary">Update Barang</button>
+          </div>
+        </form>
+        <p id="updMsg" class="msg" role="status"></p>
+      </section>
+
+      <!-- Khusus Admin: Kelola Rak & User -->
+      <section id="adminSection" class="grid-2 hidden">
+        <div class="card">
+          <div class="card-head">
+            <h3>Kelola Rak (Admin)</h3>
+            <span class="badge badge--accent">Admin</span>
+          </div>
+          <form id="rackForm" class="form-grid form-grid--single">
+            <div class="field">
+              <label for="rackCode">Kode Rak</label>
+              <input type="text" id="rackCode" placeholder="mis. RK-C01" required />
+            </div>
+            <div class="field">
+              <label for="rackName">Nama Rak</label>
+              <input type="text" id="rackName" placeholder="Nama rak" required />
+            </div>
+            <div class="field">
+              <label for="rackZone">Zona</label>
+              <input type="text" id="rackZone" placeholder="mis. Zona C" />
+            </div>
+            <div class="form-actions">
+              <button type="submit">Tambah Rak</button>
+            </div>
+          </form>
+          <p id="rackMsg" class="msg" role="status"></p>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Kelola User (Admin)</h3>
+            <span class="badge badge--accent">Admin</span>
+          </div>
+          <form id="userForm" class="form-grid">
+            <div class="field">
+              <label for="newUserName">Nama</label>
+              <input type="text" id="newUserName" placeholder="Nama lengkap" required />
+            </div>
+            <div class="field">
+              <label for="newUserRole">Role</label>
+              <select id="newUserRole">
+                <option value="staff">staff</option>
+                <option value="admin">admin</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="newUserEmail">Email</label>
+              <input type="email" id="newUserEmail" placeholder="petugas@inventra.local" required />
+            </div>
+            <div class="field">
+              <label for="newUserPass">Password</label>
+              <input type="password" id="newUserPass" placeholder="Password" required />
+            </div>
+            <div class="form-actions">
+              <button type="submit">Buat User</button>
+            </div>
+          </form>
+          <p id="userMsg" class="msg" role="status"></p>
+        </div>
+      </section>
+
+      <!-- Daftar Rak -->
+      <section class="card">
+        <div class="card-head">
+          <h3>Daftar Rak</h3>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Kode</th>
+                <th>Nama</th>
+                <th>Zona</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="racksTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Daftar Barang -->
+      <section class="card">
+        <div class="card-head">
+          <h3>Daftar Barang &amp; Stok (Stok 0 Tetap Tersimpan)</h3>
+          <div class="table-filter">
+            <input type="search" id="itemSearch" placeholder="Cari SKU / nama / rak..." aria-label="Cari barang" />
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>SKU</th>
+                <th>Nama Barang</th>
+                <th>Rak</th>
+                <th>Stok</th>
+                <th>Unit</th>
+              </tr>
+            </thead>
+            <tbody id="itemsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Log Mutasi / Audit -->
+      <section class="card">
+        <div class="card-head">
+          <h3>Riwayat Mutasi &amp; Audit</h3>
+          <div class="table-filter">
+            <input type="search" id="movSearch" placeholder="Cari SKU / pelaku / catatan..." aria-label="Cari riwayat mutasi" />
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Waktu</th>
+                <th>Aksi</th>
+                <th>SKU / Barang</th>
+                <th>Sebelum</th>
+                <th>Delta</th>
+                <th>Sesudah</th>
+                <th>Oleh (Role)</th>
+                <th>Catatan</th>
+              </tr>
+            </thead>
+            <tbody id="movementsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = '/api';
+    let token = localStorage.getItem('inventra_token') || '';
+    let currentUser = JSON.parse(localStorage.getItem('inventra_user') || 'null');
+    let allItems = [];
+    let allMovements = [];
+
+    const el = (id) => document.getElementById(id);
+
+    function esc(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function setMsg(id, text, kind = '') {
+      const node = el(id);
+      node.textContent = text || '';
+      node.className = kind ? `msg is-${kind}` : 'msg';
+    }
+
+    function authHeaders() {
+      return {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      };
+    }
+
+    async function apiFetch(path, options = {}) {
+      const res = await fetch(`${API_BASE}${path}`, {
+        ...options,
+        headers: { ...authHeaders(), ...(options.headers || {}) },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || `HTTP ${res.status}`);
+      return data;
+    }
+
+    function renderRoleView() {
+      if (!token || !currentUser) {
+        el('loginSection').classList.remove('hidden');
+        el('appSection').classList.add('hidden');
+        return;
+      }
+      el('loginSection').classList.add('hidden');
+      el('appSection').classList.remove('hidden');
+      el('roleBadge').textContent = String(currentUser.role || '').toUpperCase();
+      el('userInfo').textContent = `${currentUser.name} (${currentUser.email})`;
+
+      if (currentUser.role === 'admin') {
+        el('adminSection').classList.remove('hidden');
+      } else {
+        el('adminSection').classList.add('hidden');
+      }
+    }
+
+    function renderItems() {
+      const q = (el('itemSearch')?.value || '').trim().toLowerCase();
+      const rows = allItems.filter((i) => !q || `${i.sku} ${i.name} ${i.rack_code}`.toLowerCase().includes(q));
+      if (!rows.length) {
+        el('itemsTableBody').innerHTML = '<tr><td colspan="6" class="empty-row">Belum ada data barang yang sesuai.</td></tr>';
+        return;
+      }
+      el('itemsTableBody').innerHTML = rows
+        .map((i) => {
+          const qty = Number(i.quantity);
+          const qtyCell = qty === 0 ? '<span class="badge badge--warn">0</span>' : `<strong>${qty}</strong>`;
+          return `<tr>
+            <td class="mono">${i.id}</td>
+            <td class="mono">${esc(i.sku)}</td>
+            <td>${esc(i.name)}</td>
+            <td><span class="badge mono">${esc(i.rack_code)}</span></td>
+            <td>${qtyCell}</td>
+            <td>${esc(i.unit)}</td>
+          </tr>`;
+        })
+        .join('');
+    }
+
+    function renderMovements() {
+      const q = (el('movSearch')?.value || '').trim().toLowerCase();
+      const rows = allMovements.filter((m) => !q || `${m.sku} ${m.item_name} ${m.movement_type} ${m.actor_name || ''} ${m.note || ''}`.toLowerCase().includes(q));
+      if (!rows.length) {
+        el('movementsTableBody').innerHTML = '<tr><td colspan="8" class="empty-row">Belum ada riwayat mutasi yang sesuai.</td></tr>';
+        return;
+      }
+      el('movementsTableBody').innerHTML = rows
+        .map((m) => {
+          const cls = m.movement_type === 'CHECK_IN'
+            ? 'badge--ok'
+            : m.movement_type === 'CHECK_OUT'
+              ? 'badge--warn'
+              : 'badge--muted';
+          const delta = Number(m.quantity_delta) > 0 ? `+${m.quantity_delta}` : String(m.quantity_delta);
+          return `<tr>
+            <td>${new Date(m.created_at).toLocaleString('id-ID')}</td>
+            <td><span class="badge ${cls}">${esc(m.movement_type)}</span></td>
+            <td><span class="mono">${esc(m.sku)}</span> &middot; ${esc(m.item_name)}</td>
+            <td>${m.quantity_before}</td>
+            <td class="mono">${delta}</td>
+            <td><strong>${m.quantity_after}</strong></td>
+            <td>${esc(m.actor_name || '-')} (${esc(m.actor_role)})</td>
+            <td>${esc(m.note || '-')}</td>
+          </tr>`;
+        })
+        .join('');
+    }
+
+    async function refreshAll() {
+      renderRoleView();
+      if (!token || !currentUser) return;
+
+      const [racks, items, movements] = await Promise.all([
+        apiFetch('/racks'),
+        apiFetch('/items'),
+        apiFetch('/movements'),
+      ]);
+
+      allItems = items;
+      allMovements = movements;
+
+      const activeRacks = racks.filter((r) => r.is_active);
+      el('statSku').textContent = String(items.length);
+      el('statUnits').textContent = String(items.reduce((s, i) => s + Number(i.quantity || 0), 0));
+      el('statRacks').textContent = String(activeRacks.length);
+      el('statMoves').textContent = String(movements.length);
+
+      const rackOptions = activeRacks
+        .map((r) => `<option value="${r.id}">${esc(r.code)} - ${esc(r.name)}</option>`)
+        .join('');
+      el('ciRackId').innerHTML = rackOptions;
+      el('updRackId').innerHTML = rackOptions;
+
+      const itemOptions = items
+        .map((i) => `<option value="${i.id}">${esc(i.sku)} - ${esc(i.name)} (Stok: ${i.quantity})</option>`)
+        .join('');
+      el('coItemId').innerHTML = itemOptions;
+      el('updItemId').innerHTML = itemOptions;
+
+      el('racksTableBody').innerHTML = racks.length
+        ? racks
+            .map((r) => `<tr>
+              <td class="mono">${esc(r.code)}</td>
+              <td>${esc(r.name)}</td>
+              <td>${esc(r.zone || '-')}</td>
+              <td><span class="badge ${r.is_active ? 'badge--ok' : 'badge--muted'}">${r.is_active ? 'Aktif' : 'Nonaktif'}</span></td>
+            </tr>`)
+            .join('')
+        : '<tr><td colspan="4" class="empty-row">Belum ada data rak.</td></tr>';
+
+      renderItems();
+      renderMovements();
+    }
+
+    el('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setMsg('loginMsg', '');
+      try {
+        const res = await fetch(`${API_BASE}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: el('loginEmail').value,
+            password: el('loginPassword').value,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Login gagal');
+        token = data.token;
+        currentUser = data.user;
+        localStorage.setItem('inventra_token', token);
+        localStorage.setItem('inventra_user', JSON.stringify(currentUser));
+        await refreshAll();
+      } catch (err) {
+        setMsg('loginMsg', err.message, 'error');
+      }
+    });
+
+    el('logoutBtn').addEventListener('click', () => {
+      token = '';
+      currentUser = null;
+      localStorage.removeItem('inventra_token');
+      localStorage.removeItem('inventra_user');
+      renderRoleView();
+    });
+
+    el('checkInForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setMsg('ciMsg', '');
+      try {
+        await apiFetch('/items/check-in', {
+          method: 'POST',
+          body: JSON.stringify({
+            sku: el('ciSku').value,
+            name: el('ciName').value || undefined,
+            unit: el('ciUnit').value || undefined,
+            rackId: Number(el('ciRackId').value) || undefined,
+            quantity: Number(el('ciQty').value),
+            note: el('ciNote').value || undefined,
+          }),
+        });
+        setMsg('ciMsg', 'Check-in berhasil.', 'ok');
+        e.target.reset();
+        await refreshAll();
+      } catch (err) {
+        setMsg('ciMsg', err.message, 'error');
+      }
+    });
+
+    el('checkOutForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setMsg('coMsg', '');
+      try {
+        await apiFetch('/items/check-out', {
+          method: 'POST',
+          body: JSON.stringify({
+            itemId: Number(el('coItemId').value),
+            quantity: Number(el('coQty').value),
+            note: el('coNote').value || undefined,
+          }),
+        });
+        setMsg('coMsg', 'Check-out berhasil.', 'ok');
+        e.target.reset();
+        await refreshAll();
+      } catch (err) {
+        setMsg('coMsg', err.message, 'error');
+      }
+    });
+
+    el('updateItemForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setMsg('updMsg', '');
+      try {
+        const id = Number(el('updItemId').value);
+        await apiFetch(`/items/${id}`, {
+          method: 'PATCH',
+          body: JSON.stringify({
+            name: el('updName').value || undefined,
+            unit: el('updUnit').value || undefined,
+            rackId: Number(el('updRackId').value) || undefined,
+            note: el('updNote').value || undefined,
+          }),
+        });
+        setMsg('updMsg', 'Detail barang diperbarui.', 'ok');
+        e.target.reset();
+        await refreshAll();
+      } catch (err) {
+        setMsg('updMsg', err.message, 'error');
+      }
+    });
+
+    el('rackForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setMsg('rackMsg', '');
+      try {
+        await apiFetch('/racks', {
+          method: 'POST',
+          body: JSON.stringify({
+            code: el('rackCode').value,
+            name: el('rackName').value,
+            zone: el('rackZone').value || undefined,
+          }),
+        });
+        setMsg('rackMsg', 'Rak ditambahkan.', 'ok');
+        e.target.reset();
+        await refreshAll();
+      } catch (err) {
+        setMsg('rackMsg', err.message, 'error');
+      }
+    });
+
+    el('userForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setMsg('userMsg', '');
+      try {
+        await apiFetch('/users', {
+          method: 'POST',
+          body: JSON.stringify({
+            name: el('newUserName').value,
+            email: el('newUserEmail').value,
+            password: el('newUserPass').value,
+            role: el('newUserRole').value,
+          }),
+        });
+        setMsg('userMsg', 'User baru dibuat.', 'ok');
+        e.target.reset();
+      } catch (err) {
+        setMsg('userMsg', err.message, 'error');
+      }
+    });
+
+    el('itemSearch').addEventListener('input', renderItems);
+    el('movSearch').addEventListener('input', renderMovements);
+
+    document.querySelectorAll('[data-demo-email]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        el('loginEmail').value = btn.dataset.demoEmail || '';
+        el('loginPassword').value = btn.dataset.demoPass || '';
+        el('loginForm').requestSubmit();
+      });
+    });
+
+    refreshAll().catch((err) => {
+      setMsg('loginMsg', err.message, 'error');
+    });
+  </script>
+</body>
+</html>

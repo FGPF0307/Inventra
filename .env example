@@ -1,0 +1,16 @@
+# KONFIGURASI POSTGRESQL (DOCKER LOKAL)
+POSTGRES_DB=nama DB
+POSTGRES_USER=nama User
+POSTGRES_PASSWORD=password db
+POSTGRES_PORT=5432
+
+# KONFIGURASI BACKEND API (TYPESCRIPT)
+NODE_ENV=development
+PORT=3000
+
+# Gunakan "@db:5432" jika backend berjalan di dalam container Docker Compose.
+# Gunakan "@localhost:5432" jika backend dijalankan langsung di host (di luar Docker).
+DATABASE_URL=postgresql://nama User:password db@db:5432/nama DB
+
+# Secret untuk token/session login lokal (jangan pakai nilai default di produksi)
+AUTH_SECRET=buat auth secret key nya
